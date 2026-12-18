@@ -5,7 +5,7 @@ from django.core.management.base import BaseCommand
 from django.test import Client
 
 from bookings.services import import_bookings
-from support.services import classify_pending_messages, import_messages
+from support.services import classify_pending_messages, cross_check_payment_messages, import_messages
 
 
 class Command(BaseCommand):
@@ -23,6 +23,9 @@ class Command(BaseCommand):
         self.stdout.write(self.style.MIGRATE_HEADING("3. Customer messages"))
         self.stdout.write(str(import_messages(data / "customer_messages.csv")))
         self.stdout.write(str(classify_pending_messages()))
+
+        self.stdout.write(self.style.MIGRATE_HEADING("4. Payment messages vs payment records"))
+        self.stdout.write(str(cross_check_payment_messages()))
 
     def _replay_payments(self, path) -> dict:
         """Act as the payment provider: POST each event to our own webhook, in process."""
